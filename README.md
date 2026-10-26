@@ -6,12 +6,6 @@
 > everything from database schema design and Express REST API architecture to
 > modern Next.js user interfaces, administrative controls, and cloud deployment.
 >
-> **The credentials shown in this README are published on purpose.** DAX is a
-> demo store — no real customers, no real payments, no real data. Publishing
-> them means anyone reviewing my work can log into the admin panel and try
-> every feature without asking me for access. In a commercial project these
-> would live only in environment variables, never in the repository.
->
 > This `README.md` serves as a comprehensive **Technical Memory &
 > Documentation**. It records architectural decisions, database schemas, API
 > routes, environment configurations, and deployment procedures so I can return
@@ -495,9 +489,7 @@ Image management in DAX uses a permanent cloud storage approach designed for eph
    npm run dev:admin
    ```
 
-6. **Default Admin Account Credentials:**
-   - **Phone Number:** `<stored in database seed: 71234567>`
-   - **Password:** `<stored in database seed: admin123>`
+6. **Admin account:** create an admin user in the database and set your own strong password. No default credentials are shipped.
 
 ---
 
