@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express'
 import multer from 'multer'
 import { createClient } from '@supabase/supabase-js'
+import { put } from '@vercel/blob'
 import { protect, adminOnly } from '../middleware/auth'
 import fs from 'fs'
 import path from 'path'
@@ -23,7 +24,7 @@ if (useSupabase) {
   console.log('⚠️  Supabase storage not configured — using local file storage for uploads in development')
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
+const MAX_FILE_SIZE = 4 * 1024 * 1024 // 4 MB (Vercel caps request bodies at 4.5 MB)
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
 const UPLOAD_DIR = path.resolve(process.cwd(), 'public/uploads')
 
@@ -78,6 +79,20 @@ router.post('/', protect, adminOnly, async (req: Request, res: Response) => {
     const ext = rawExt.replace('jpeg', 'jpg')
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
 
+    // ── Vercel Blob (used whenever the project has a Blob store connected) ──
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        const blob = await put(`products/${fileName}`, req.file.buffer, {
+          access: 'public',
+          contentType: req.file.mimetype,
+        })
+        return res.json({ url: blob.url })
+      } catch (err: any) {
+        console.error('Vercel Blob upload error:', err)
+        return res.status(502).json({ message: 'Image storage provider failed. Please try again in a moment.' })
+      }
+    }
+
     // ── Supabase Storage Path ──
     if (useSupabase && supabase) {
       try {
@@ -112,7 +127,7 @@ router.post('/', protect, adminOnly, async (req: Request, res: Response) => {
     if (process.env.NODE_ENV === 'production') {
       console.error('Upload attempted in production without Supabase Storage configured.')
       return res.status(503).json({
-        message: 'Image upload is not configured on Render. Please set SUPABASE_URL, SUPABASE_ANON_KEY (or SERVICE_ROLE_KEY), and SUPABASE_BUCKET in your Render Environment Variables.'
+        message: 'Image upload is not configured. Connect a Vercel Blob store to the project (or set the SUPABASE_* variables).'
       })
     }
 
