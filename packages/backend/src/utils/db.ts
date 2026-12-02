@@ -12,6 +12,7 @@ export const db = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME     || 'dax_db',
   waitForConnections: true,
-  connectionLimit: 10,
+  // Small pool: each serverless instance on Vercel keeps its own.
+  connectionLimit: process.env.VERCEL ? 3 : 10,
   ...(needsSSL && { ssl: { rejectUnauthorized: true } }),
 })

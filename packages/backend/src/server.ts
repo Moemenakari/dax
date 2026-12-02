@@ -76,5 +76,10 @@ app.use('/api/coupons',       couponRoutes)
 app.get('/health', (_, res) => res.json({ status: 'ok' }))
 app.use(errorHandler)
 
-const PORT = process.env.PORT || 5000
-app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`))
+// On Vercel, api/index.ts imports the app; locally `npm start` runs a normal server.
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000
+  app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`))
+}
+
+export default app
